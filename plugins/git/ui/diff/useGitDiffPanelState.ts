@@ -9,6 +9,14 @@ import {
 } from "./gitDiffPanelHelpers.js";
 import type { WorkspaceStatus } from "../../contract.js";
 
+const fileFilterByEnvironment = new Map<string, string | null>();
+
+function savedFileFilter(environmentId: string | null): string | null {
+  return environmentId === null
+    ? null
+    : (fileFilterByEnvironment.get(environmentId) ?? null);
+}
+
 interface UseGitDiffPanelStateParams {
   environmentId: string | null;
   requestedMergeBaseBranch: string | undefined;
@@ -30,8 +38,17 @@ export function useGitDiffPanelState({
 }: UseGitDiffPanelStateParams) {
   const [selectedGitDiffSelection, setSelectedGitDiffSelection] =
     useState<GitDiffSelectionValue>(null);
-  const [gitDiffFileFilter, setGitDiffFileFilter] = useState<string | null>(
-    null,
+  const [gitDiffFileFilter, setFileFilterState] = useState(() =>
+    savedFileFilter(environmentId),
+  );
+  const setGitDiffFileFilter = useCallback(
+    (value: string | null) => {
+      if (environmentId !== null) {
+        fileFilterByEnvironment.set(environmentId, value);
+      }
+      setFileFilterState(value);
+    },
+    [environmentId],
   );
 
   const gitDiffTarget = useMemo(
@@ -42,15 +59,18 @@ export function useGitDiffPanelState({
 
   useEffect(() => {
     setSelectedGitDiffSelection(null);
-    setGitDiffFileFilter(null);
+    setFileFilterState(savedFileFilter(environmentId));
   }, [environmentId]);
 
   useEffect(() => {
     if (pendingScrollPath) {
       setSelectedGitDiffSelection(null);
-      setGitDiffFileFilter(null);
+      setFileFilterState(null);
+      if (environmentId !== null) {
+        fileFilterByEnvironment.delete(environmentId);
+      }
     }
-  }, [pendingScrollPath, pendingSequence]);
+  }, [environmentId, pendingScrollPath, pendingSequence]);
 
   useEffect(() => {
     if (pendingCommitSha) {
