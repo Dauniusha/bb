@@ -70,23 +70,42 @@ describe("desktop chrome geometry", () => {
 
 describe("resolveWindowFindTopOffset", () => {
   it.each([
-    { chromeRowHeight: "3rem", rootFontSize: "20px", expected: 60 },
+    {
+      chromeRowHeight: "3rem",
+      rootFontSize: "20px",
+      frameTop: "",
+      expected: 60,
+    },
     {
       chromeRowHeight: "",
       rootFontSize: "16px",
+      frameTop: "",
       expected: DEFAULT_WINDOW_FIND_TOP_OFFSET,
     },
     {
       chromeRowHeight: "4vh",
       rootFontSize: "16px",
+      frameTop: "",
       expected: DEFAULT_WINDOW_FIND_TOP_OFFSET,
     },
+    {
+      chromeRowHeight: "3rem",
+      rootFontSize: "16px",
+      frameTop: " 38px",
+      expected: 86,
+    },
+    {
+      chromeRowHeight: "3rem",
+      rootFontSize: "16px",
+      frameTop: "0px",
+      expected: 48,
+    },
   ])(
-    "resolves $chromeRowHeight against a $rootFontSize root to $expected",
-    ({ chromeRowHeight, rootFontSize, expected }) => {
-      expect(resolveWindowFindTopOffset(chromeRowHeight, rootFontSize)).toBe(
-        expected,
-      );
+    "resolves $chromeRowHeight against a $rootFontSize root below a $frameTop frame to $expected",
+    ({ chromeRowHeight, rootFontSize, frameTop, expected }) => {
+      expect(
+        resolveWindowFindTopOffset(chromeRowHeight, rootFontSize, frameTop),
+      ).toBe(expected);
     },
   );
 });

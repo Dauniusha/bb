@@ -148,13 +148,33 @@ export function readWindowFindTopOffset(): number {
     return DEFAULT_WINDOW_FIND_TOP_OFFSET;
   }
   const rootStyle = window.getComputedStyle(document.documentElement);
+  const framedShell = document.querySelector("[data-framed]");
   return resolveWindowFindTopOffset(
     rootStyle.getPropertyValue("--bb-app-chrome-row-height"),
     rootStyle.fontSize,
+    framedShell === null
+      ? ""
+      : window
+          .getComputedStyle(framedShell)
+          .getPropertyValue("--bb-window-frame-top"),
   );
 }
 
 export function resolveWindowFindTopOffset(
+  chromeRowHeight: string,
+  rootFontSize: string,
+  frameTop: string,
+): number {
+  const frameTopPx = Number.parseFloat(frameTop);
+  return (
+    resolveChromeRowHeight(chromeRowHeight, rootFontSize) +
+    (frameTop.trim().endsWith("px") && frameTopPx > 0
+      ? Math.round(frameTopPx)
+      : 0)
+  );
+}
+
+function resolveChromeRowHeight(
   chromeRowHeight: string,
   rootFontSize: string,
 ): number {
